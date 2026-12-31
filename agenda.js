@@ -8,11 +8,15 @@
 
     function normalizeDate(value) {
         let date = clean(value).toLowerCase();
-        const legacy = /^(?:(\d{1,2})\s+)?([a-z]+)(?:\s+(\d{4}))?$/.exec(date);
+        const legacy = /^(?:(\d{1,2})\s+(?:de\s+)?)?([a-záéíóú]+)(?:\s+(?:de\s+)?(\d{4}))?$/.exec(date);
         if (legacy) {
             const month = months.indexOf(legacy[2]);
             if (month < 0) return '';
             date = `${legacy[3] || '2026'}-${twoDigits(month + 1)}${legacy[1] ? '-' + twoDigits(legacy[1]) : ''}`;
+        }
+        const shortNumeric = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(date);
+        if (shortNumeric) {
+            date = `${shortNumeric[1]}-${twoDigits(shortNumeric[2])}${shortNumeric[3] ? '-' + twoDigits(shortNumeric[3]) : ''}`;
         }
         if (!/^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.test(date) || date.startsWith('0000')) return '';
         if (date.length === 7) return date;

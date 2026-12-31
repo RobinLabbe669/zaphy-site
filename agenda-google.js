@@ -50,8 +50,19 @@
     }
 
     function sheetDate(value = '') {
-        const short = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(value);
-        return short ? `${short[3]}-${short[2].padStart(2, '0')}-${short[1].padStart(2, '0')}` : value;
+        const clean = value.trim();
+        const dmy = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(clean);
+        if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+        const ymd = /^(\d{4})[/.\-](\d{1,2})(?:[/.\-](\d{1,2}))?$/.exec(clean);
+        if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}${ymd[3] ? '-' + ymd[3].padStart(2, '0') : ''}`;
+        const my = /^(\d{1,2})[/.\-](\d{4})$/.exec(clean);
+        return my ? `${my[2]}-${my[1].padStart(2, '0')}` : clean;
+    }
+
+    function normalizeSheetLink(raw = '') {
+        const clean = raw.trim();
+        if (!clean || /^https?:\/\//i.test(clean)) return clean;
+        return /^[\w.-]+\.[a-z]{2,}(?:\/|$)/i.test(clean) ? `https://${clean}` : clean;
     }
 
     function readSheet(csv) {
@@ -66,7 +77,7 @@
     }
 
     async function getSource() {
-        const response = await fetch('agenda-fuente.json', { cache: 'no-cache' });
+        const response = await fetch('agenda-fuente.json?_zaphy=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) return null;
         const config = await response.json();
         if (!config.googleSheetsCsv) return null;
@@ -77,15 +88,19 @@
         const sharedCsv = /^\/spreadsheets\/d\/[\w-]+\/gviz\/tq$/.test(address.pathname)
             && query.get('tqx') === 'out:csv' && query.get('headers') === '1'
             && query.get('range') === 'A1:D' && Boolean(query.get('sheet'));
-        if (address.origin !== 'https://docs.google.com' || (!publishedCsv && !sharedCsv)) {
+        const exportedCsv = /^\/spreadsheets\/d\/[\w-]+\/export$/.test(address.pathname)
+            && query.get('format') === 'csv' && /^\d+$/.test(query.get('gid') || '');
+        if (address.origin !== 'https://docs.google.com' || (!publishedCsv && !sharedCsv && !exportedCsv)) {
             throw new Error('Configura un enlace CSV válido de Google Sheets');
         }
         return address.href;
     }
 
     async function fetchCsv(address) {
-        const response = await fetch(address, {
-            cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout(8000)
+        const freshUrl = new URL(address);
+        freshUrl.searchParams.set('_zaphy', String(Date.now()));
+        const response = await fetch(freshUrl, {
+            cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(12000)
         });
         if (!response.ok) throw new Error('No se pudo leer Google Sheets');
         return response.text();
@@ -112,7 +127,10 @@
         if (new URL(address).pathname.endsWith('/gviz/tq')) await readMixedDates(address, rows, fields);
         const [date, event, location, link] = fields;
         const records = rows.map(({ cells }) => agenda.normalizeEvent({
-            date: sheetDate(cells[date]), event: cells[event], location: cells[location], ticketUrl: cells[link]
+            date: sheetDate(cells[date]),
+            event: cells[event],
+            location: cells[location],
+            ticketUrl: normalizeSheetLink(cells[link])
         })).filter(Boolean);
         if (rows.length && !records.length) throw new Error('La hoja no contiene filas válidas');
         return records;

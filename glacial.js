@@ -1249,6 +1249,13 @@
         let syncPending = false;
         let sheetLoaded = false;
         let rendered = '';
+        let syncMessage = '';
+        let lastSuccess = 0;
+
+        function showSyncStatus(key) {
+            syncMessage = key;
+            document.getElementById('dates-sync-status').textContent = key ? dict()[key] : '';
+        }
 
         function setDates(records) {
             dates = records.map(agenda.normalizeEvent).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
@@ -1269,42 +1276,68 @@
             return 'zaphy-agenda-google:' + source;
         }
 
-        async function refreshSheet() {
-            if (syncPending || document.hidden) return;
+        async function refreshSheet(showProgress = false) {
+            if (syncPending || (!showProgress && document.hidden)) return;
             syncPending = true;
+            const button = document.getElementById('dates-refresh-btn');
+            button.disabled = true;
+            if (showProgress) showSyncStatus('dates_loading');
             try {
                 const records = await window.ZaphyGoogleAgenda.load(source);
                 sheetLoaded = true;
+                lastSuccess = Date.now();
                 setDates(records);
                 try { localStorage.setItem(storageKey(), JSON.stringify(records)); } catch { /* El almacenamiento puede estar bloqueado. */ }
+                showSyncStatus(showProgress ? 'dates_updated' : '');
             } catch {
-                if (!sheetLoaded) await loadLocalDates();
-                else render();
+                if (!sheetLoaded) {
+                    await loadLocalDates();
+                    showSyncStatus(dates.length ? 'dates_cached' : 'dates_unavailable');
+                } else {
+                    render();
+                    showSyncStatus('dates_cached');
+                }
             } finally {
                 syncPending = false;
+                button.disabled = false;
             }
         }
 
         async function init() {
-            window.addEventListener('pageshow', render);
+            const button = document.getElementById('dates-refresh-btn');
+            button.disabled = true;
+            showSyncStatus('dates_loading');
+            window.addEventListener('pageshow', () => {
+                render();
+                if (source && (!sheetLoaded || Date.now() - lastSuccess > 5000)) refreshSheet();
+            });
             try { source = await window.ZaphyGoogleAgenda.getSource(); } catch { source = null; }
             if (!source) {
                 await loadLocalDates();
+                showSyncStatus('');
+                button.disabled = false;
+                button.hidden = true;
                 return;
             }
             try {
                 const cached = JSON.parse(localStorage.getItem(storageKey()));
                 if (Array.isArray(cached)) {
                     sheetLoaded = true;
-                    setDates(cached);
+                    dates = cached.map(agenda.normalizeEvent).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
                 }
             } catch { /* Continuar con la lectura de la hoja. */ }
-            document.addEventListener('visibilitychange', refreshSheet);
-            window.setInterval(refreshSheet, 120000);
-            await refreshSheet();
+            button.addEventListener('click', () => refreshSheet(true));
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && (!sheetLoaded || Date.now() - lastSuccess > 5000)) refreshSheet();
+            });
+            window.addEventListener('focus', () => {
+                if (!sheetLoaded || Date.now() - lastSuccess > 5000) refreshSheet();
+            });
+            window.setInterval(() => refreshSheet(), 30000);
+            await refreshSheet(true);
         }
 
-        return { init, render };
+        return { init, render: () => { render(); showSyncStatus(syncMessage); } };
     })();
 
     function renderOfficialLinks() {
