@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ZAPHY · DJ y productora de techno — Santiago, Chile</title>
+    <meta name="description" content="Sitio oficial de ZAPHY, DJ y productora chilena de techno. Videos, sets en vivo, música, biografía, fechas, prensa y booking.">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#070C15">
+    <link rel="canonical" href="https://zaphy.cl/">
+    <link rel="icon" type="image/svg+xml" href="logo/ZA.svg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zaphy.cl/">
+    <meta property="og:title" content="ZAPHY · DJ y productora de techno — Santiago, Chile">
+    <meta property="og:description" content="Sitio oficial de ZAPHY, DJ y productora chilena de techno. Videos, sets en vivo, música, biografía, fechas, prensa y booking.">
+    <meta property="og:image" content="https://zaphy.cl/fotos/press-original.jpg">
+    <meta property="og:image:alt" content="ZAPHY, foto de prensa">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ZAPHY · Techno DJ & Producer">
+    <meta name="twitter:description" content="Videos, sets en vivo, música, fechas, presskit y booking de ZAPHY.">
+    <meta name="twitter:image" content="https://zaphy.cl/fotos/press-original.jpg">
+
+    <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fotos/9234-2200.webp" as="image" media="(min-width: 768px)">
+
+    <link rel="stylesheet" href="glacial.css">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "ZAPHY",
+        "jobTitle": "Techno DJ / Producer",
+        "image": "https://zaphy.cl/imagenes/zaphy-press-photo.jpg",
+        "url": "https://zaphy.cl/",
+        "address": { "@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL" },
+        "sameAs": [
+            "https://www.instagram.com/zaphy__/",
+            "https://open.spotify.com/artist/49kZjyXMCvBaV0kYpkOOgN",
+            "https://soundcloud.com/zaphy-dx",
+            "https://www.youtube.com/@zaphy5965",
+            "https://es.ra.co/dj/zaphy/past-events",
+            "https://www.beatport.com/es/artist/zaphy/650035",
+            "https://music.apple.com/cl/artist/zaphy/1300751069",
+            "https://music.amazon.com/artists/B076VF6TYN/zaphy?marketplaceId=ART4WZ8MWBX2Y&musicTerritory=CL",
+            "https://www.tiktok.com/@zaphy__",
+            "https://www.facebook.com/ZaphyMusic"
+        ]
+    }
+    </script>
+
+    <script defer src="contenido.js"></script>
+    <script defer src="vendor/lenis.min.js"></script>
+    <script defer src="vendor/three.min.js"></script>
+    <script defer src="vendor/gsap.min.js"></script>
+    <script defer src="vendor/ScrollTrigger.min.js"></script>
+    <script defer src="agenda.js"></script>
+    <script defer src="agenda-google.js"></script>
+    <script defer src="glacial.js"></script>
+</head>
+<body>
+    <a href="#main-content" class="skip-link" data-i18n="skip">Ir al contenido</a>
+
+    <div class="backdrop" aria-hidden="true"></div>
+    <canvas id="glacial-webgl" aria-hidden="true"></canvas>
+    <div class="thermal-overlay" aria-hidden="true"></div>
+
+    <!-- CABECERA -->
+    <header class="site-header" id="site-header">
+        <a href="#home" class="brand" aria-label="ZAPHY, inicio">
+            <img src="logo/ZA.svg" alt="" class="brand-mark">
+            <span class="font-display">ZAPHY</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Navegación principal">
+            <a href="#news" class="nav-link" data-nav="news" data-i18n="nav_videos">Videos</a>
+            <a href="#listen" class="nav-link" data-nav="listen" data-i18n="nav_listen">Escuchar</a>
+            <a href="#presskit" class="nav-link" data-nav="presskit" data-i18n="nav_bio">Biografía</a>
+            <a href="#press" class="nav-link" data-nav="press" data-i18n="nav_press">Prensa</a>
+            <a href="#live" class="nav-link" data-nav="live" data-i18n="nav_live">En vivo</a>
+            <a href="#tours" class="nav-link" data-nav="tours" data-i18n="nav_dates">Fechas</a>
+            <a href="#archive" class="nav-link" data-nav="archive" data-i18n="nav_gallery">Galería</a>
+        </nav>
+
+        <div class="header-tools">
+            <button id="header-stop-btn" type="button" class="btn btn-stop" hidden>
+                <span class="stop-dot" aria-hidden="true"></span>
+                <span data-i18n="btn_stop">Detener</span>
+            </button>
+            <div class="seg only-tablet-up" role="group" aria-label="Idioma">
+                <button type="button" class="seg-btn" data-lang-set="es" aria-pressed="true">ES</button>
+                <button type="button" class="seg-btn" data-lang-set="en" aria-pressed="false">EN</button>
+                <button type="button" class="seg-btn" data-lang-set="de" aria-pressed="false">DE</button>
+            </div>
+            <a href="#contact" class="btn btn-accent header-booking" data-i18n="nav_booking">Booking</a>
+            <button id="menu-btn" type="button" class="btn only-mobile-nav" aria-expanded="false" aria-controls="drawer" data-i18n="btn_menu">Menú</button>
+        </div>
+        <div id="header-progress" class="header-progress" aria-hidden="true"></div>
+    </header>
+
+    <!-- MENÚ MÓVIL -->
+    <div id="drawer" class="drawer" aria-hidden="true">
+        <nav class="drawer-nav font-display" aria-label="Navegación móvil">
+            <a href="#news" data-i18n="nav_videos">Videos</a>
+            <a href="#listen" data-i18n="nav_listen">Escuchar</a>
+            <a href="#presskit" data-i18n="nav_bio">Biografía</a>
+            <a href="#press" data-i18n="nav_press">Prensa</a>
+            <a href="#live" data-i18n="nav_live">En vivo</a>
+            <a href="#tours" data-i18n="nav_dates">Fechas</a>
+            <a href="#archive" data-i18n="nav_gallery">Galería</a>
+            <a href="#contact" data-i18n="nav_booking">Booking</a>
+        </nav>
+        <div>
+            <div class="label" data-i18n="drawer_lang_label">Idioma</div>
+            <div class="drawer-langs">
+                <button type="button" class="btn" data-lang-set="es" aria-pressed="true">ES</button>
+                <button type="button" class="btn" data-lang-set="en" aria-pressed="false">EN</button>
+                <button type="button" class="btn" data-lang-set="de" aria-pressed="false">DE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <main id="main-content">
+
+        <!-- PORTADA -->
+        <section id="home" class="hero">
+            <div class="hero-photo">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="fotos/9234-1200.webp">
+                    <img src="fotos/9234-2200.webp" alt="ZAPHY, retrato" id="hero-photo-img" fetchpriority="high" decoding="async">
+                </picture>
+                <div class="hero-scrim"></div>
+            </div>
+
+            <div class="wrap grid hero-grid">
+                <p class="cell hero-role" style="--d:12">
+                    <span class="role-dot" aria-hidden="true"></span>
+                    <span data-i18n="hero_role">DJ y productora · Santiago, Chile</span>
+                </p>
+
+                <h1 class="cell hero-logo" style="--d:12">
+                    <img src="logo/logo-zaphy.svg" alt="ZAPHY" id="hero-logo-svg">
+                </h1>
+
+                <div class="cell hero-info" style="--d:12">
+                    <p class="hero-genres">Classic Techno · Bounce · Hardtechno · Trance</p>
+                    <p class="hero-subcopy" data-i18n="hero_subcopy">Nacida en el underground de Santiago, ha tocado en clubes de Chile y Europa.</p>
+                </div>
+
+                <div class="cell hero-actions" style="--d:12">
+                    <button type="button" class="btn btn-lg btn-accent" id="hero-play-btn">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                        <span data-i18n="hero_listen">Escuchar</span>
+                    </button>
+                    <a href="presskit/Zaphy-ES.pdf" download class="btn btn-lg js-presskit-link" data-i18n="hero_presskit">Descargar presskit</a>
+                    <a href="#contact" class="btn btn-lg" data-i18n="hero_booking">Booking</a>
+                </div>
+
+                <div class="cell hero-foot" style="--d:12">
+                    <div class="hero-socials">
+                        <a href="https://www.instagram.com/zaphy__/" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Instagram">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                        </a>
+                        <a href="https://www.youtube.com/@zaphy5965" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="YouTube">
+                            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.7 12 4.7 12 4.7s-6.8 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 4.8 2.8 2.8 0 0 0 2 2c1.7.5 8.5.5 8.5.5s6.8 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-4.8ZM9.8 15.1V8.9L15.4 12l-5.6 3.1Z"/></svg>
+                        </a>
+                    </div>
+                    <a href="#news" class="scroll-link">
+                        <span data-i18n="hero_scroll">Ver videos</span>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIDEOS Y ESCUCHAR -->
+        <section id="news" class="scene">
+            <div class="wrap grid">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_videos">Videos</span></h2>
+                    <p class="lead" data-i18n="freq_lead">Videoclips, sets en vivo, una entrevista y el aftermovie de Misa.</p>
+                </div>
+
+                <div class="cell filters" style="--d:12" id="video-filter-row" role="group" aria-label="Filtrar videos">
+                    <button type="button" class="pill" data-video-filter="all" aria-pressed="true"><span data-i18n="filter_all">Todos</span> <span class="tabular" data-count="all"></span></button>
+                    <button type="button" class="pill" data-video-filter="music" aria-pressed="false"><span data-i18n="filter_music">Música</span> <span class="tabular" data-count="music"></span></button>
+                    <button type="button" class="pill" data-video-filter="set" aria-pressed="false"><span data-i18n="filter_set">Sets en vivo</span> <span class="tabular" data-count="set"></span></button>
+                    <button type="button" class="pill" data-video-filter="interview" aria-pressed="false"><span data-i18n="filter_interview">Entrevista</span> <span class="tabular" data-count="interview"></span></button>
+                    <button type="button" class="pill" data-video-filter="film" aria-pressed="false"><span data-i18n="filter_film">Aftermovie</span> <span class="tabular" data-count="film"></span></button>
+                </div>
+
+                <div class="cell stack" style="--d:7">
+                    <div class="panel">
+                        <div class="panel-bar tabular">
+                            <span id="video-counter-label">01 / 15</span>
+                            <span id="yt-status-label" data-i18n="yt_ready">Listo para reproducir</span>
+                        </div>
+                        <div class="video-frame">
+                            <div id="yt-iframe-host" class="yt-host"></div>
+                            <button type="button" id="yt-poster-btn" class="yt-poster">
+                                <img id="yt-poster-img" alt="ZAPHY, Anyone Can See Me">
+                                <span class="yt-play">
+                                    <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                                    <span data-i18n="yt_poster_play">Reproducir</span>
+                                </span>
+                            </button>
+                        </div>
+                        <div class="panel-bar player-foot">
+                            <span id="current-video-title" class="video-title">Anyone Can See Me</span>
+                            <div class="transport">
+                                <button type="button" class="btn" id="video-prev-btn" data-i18n="btn_prev_vid">Anterior</button>
+                                <button type="button" class="btn" id="video-next-btn" data-i18n="btn_next_vid">Siguiente</button>
+                                <a id="yt-external-link" href="https://www.youtube.com/watch?v=pv7jjT8bJOk" target="_blank" rel="noopener noreferrer" class="btn">
+                                    <span data-i18n="btn_open_yt">Ver en YouTube</span>
+                                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="cell panel playlist" style="--d:5" id="video-playlist" role="group" aria-label="Lista de videos"></div>
+
+                <section class="cell panel tracks" id="listen" aria-labelledby="top-tracks-heading">
+                    <h3 class="subhead" id="top-tracks-heading" data-i18n="top_tracks_head">Temas destacados</h3>
+                    <div class="grid tracks-grid" id="top-tracks-grid"></div>
+                    <a href="https://www.beatport.com/es/artist/zaphy/650035" target="_blank" rel="noopener noreferrer" class="btn tracks-beatport">Beatport ↗</a>
+                </section>
+            </div>
+        </section>
+
+        <!-- BIOGRAFÍA Y PRENSA -->
+        <section id="presskit" class="scene">
+            <div class="wrap grid">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_artist">La artista</span></h2>
+                </div>
+
+                <div class="cell stack" style="--d:7">
+                    <div class="panel bio">
+                        <div class="bio-head">
+                            <span class="label" data-i18n="bio_head">Santiago de Chile</span>
+                            <div class="bio-actions">
+                                <a href="presskit/Zaphy-ES.pdf" download class="btn js-presskit-link" data-i18n="btn_dl_presskit">Descargar presskit</a>
+                                <button type="button" class="btn" id="copy-bio-btn" data-i18n="btn_copy_bio">Copiar bio</button>
+                                <a href="imagenes/zaphy-press-photo.jpg" download class="btn" data-i18n="btn_press_photo">Foto de prensa</a>
+                            </div>
+                        </div>
+                        <p class="body-lg" id="bio-p1" data-i18n="bio_p1">Zaphy aprendió a producir música por su cuenta en 2014. En 2016 comenzó a tocar como DJ y debutó en el circuito profesional en Open Mind Fest.</p>
+                        <p class="body-md" id="bio-p2" data-i18n="bio_p2">Su catálogo recorre Classic Techno, Bounce, Hard Techno y Trance, con ediciones en vinilo y tres giras por clubes europeos. En PURRUN incorpora voces en español y mapudungun vinculadas a sus raíces mapuches.</p>
+                    </div>
+
+                    <div class="panel specs">
+                        <div class="spec"><span class="spec-label" data-i18n="spec_origin_l">Origen</span><span class="spec-val">Santiago, Chile</span></div>
+                        <div class="spec"><span class="spec-label" data-i18n="spec_chart_l">Beatport</span><span class="spec-val">#8 Hard Techno</span></div>
+                        <div class="spec"><span class="spec-label" data-i18n="spec_tours_l">Europa</span><span class="spec-val" data-i18n="spec_tours_v">3 giras</span></div>
+                        <div class="spec"><span class="spec-label" data-i18n="spec_since_l">Producción</span><span class="spec-val" data-i18n="spec_since_v">Desde 2014 · DJ desde 2016</span></div>
+                    </div>
+
+                    <div class="panel releases">
+                        <h3 class="label panel-title" data-i18n="labels_head">Lanzamientos y sellos</h3>
+                        <ol class="release-list" id="releases-list"></ol>
+                    </div>
+
+                    <article id="press" class="panel press">
+                        <figure class="press-thumb"><img src="fotos/mixmag.webp" alt="Mixmag Brasil" loading="lazy" decoding="async"></figure>
+                        <div class="press-body">
+                            <h3 class="label panel-title" data-i18n="mixmag_badge">Prensa · Mixmag Brasil</h3>
+                            <p class="press-quote" data-i18n="mixmag_quote">5 nombres de la música electrónica que deberías conocer este mes</p>
+                            <p class="body-sm" data-i18n="mixmag_summary">Mixmag Brasil incluyó a Zaphy en su selección mensual de artistas electrónicos.</p>
+                            <a href="https://mixmag.com.br/read/5-nomes-da-musica-eletronica-para-voce-conhecer-esse-mes-blog" target="_blank" rel="noopener noreferrer" class="btn">
+                                <span data-i18n="btn_press_ref">Leer nota</span>
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="cell visuals" style="--d:5">
+                    <div class="frame frame-tall" id="artist-photo-primary" data-fracture-src="fotos/9244-1200.webp" data-alt="ZAPHY, retrato" style="--img-pos: center 18%;">
+                        <div class="fracture-strips" aria-hidden="true"></div>
+                    </div>
+                    <div class="visual-second" id="artist-diagonal-photo">
+                        <div class="frame frame-mid" id="artist-photo-secondary" data-fracture-src="fotos/9242-1200.webp" data-alt="ZAPHY, retrato de estudio" style="--img-pos: center 16%;">
+                            <div class="fracture-strips" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EN VIVO Y FECHAS -->
+        <section id="live" class="scene scene-live">
+            <div class="wrap grid">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_live">En vivo</span></h2>
+                    <p class="lead" data-i18n="live_lead">Clubes, festivales y teatros de Chile y Europa.</p>
+                </div>
+
+                <div class="cell live-plane-left" style="--m:4; --t:4; --d:6">
+                    <div class="frame frame-wide" data-fracture-src="fotos/live-floor.webp" data-alt="ZAPHY en la cabina, Espacio Riesco" style="--img-pos: center 42%;">
+                        <div class="fracture-strips" aria-hidden="true"></div>
+                        <span class="frame-caption" data-i18n="photo_live_floor">Aniversario Misa · Espacio Riesco</span>
+                    </div>
+                </div>
+
+                <div class="cell live-plane-right" style="--m:4; --t:4; --d:6">
+                    <div class="frame frame-wide yt-card" id="after-card">
+                        <div id="after-iframe-host" class="yt-host"></div>
+                        <button type="button" id="after-poster-btn" class="yt-poster">
+                            <img id="after-poster-img" alt="Aftermovie, Aniversario Misa">
+                            <span class="yt-play">
+                                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                                <span data-i18n="live_aftermovie_title">Aftermovie · Aniversario Misa</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <h3 class="cell subhead" style="--d:12" data-i18n="live_where">Dónde ha tocado</h3>
+
+                <div class="cell panel venue" style="--m:4; --t:4; --d:4">
+                    <div>
+                        <div class="label" data-i18n="live_chile_title">Chile</div>
+                        <p class="body-md" data-i18n="live_chile_text">Espacio Riesco, Teatro Caupolicán, Blondie, Espacio 93, Basel, Club Room y BAUM Chile.</p>
+                    </div>
+                    <button type="button" class="btn" id="live-sets-jump-btn">
+                        <span data-i18n="live_play_sets">Ver sets en vivo</span>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="cell panel venue" style="--m:4; --t:4; --d:8">
+                    <div>
+                        <div class="label" data-i18n="live_eu_title">Europa · 3 giras</div>
+                        <p class="body-md" data-i18n="live_eu_text">Berlín (KitKat, AEDEN, Lokschuppen, AVA Club), Madrid (Sala El Sol), París (Le Klub), Ámsterdam (Club John Doe), Londres (Union Club), Zagreb (Depo Club) y Bucarest (Nether Club). Compartió cabina con Alarico y Grace Dahl en Vault Sessions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FECHAS: se leen de dates.json -->
+            <div id="tours" class="wrap grid tours">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_dates">Fechas</span></h2>
+                </div>
+                <div class="cell tours-cta" style="--d:12">
+                    <a href="#contact" class="btn btn-accent" data-i18n="dates_req">Consultar disponibilidad</a>
+                </div>
+                <div class="cell" style="--d:12">
+                    <div id="dates-rows-container" class="dates" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALERÍA -->
+        <section id="archive" class="scene">
+            <div class="wrap grid">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_gallery">Galería</span></h2>
+                    <p class="lead" data-i18n="gallery_lead">Fotos de sesión y de cabina.</p>
+                </div>
+            </div>
+            <div class="wrap grid collage" id="collage" aria-label="Galería de fotos"></div>
+            <div class="wrap collage-more">
+                <button type="button" class="btn btn-lg" id="gallery-open-btn">Ver las 17 fotos</button>
+            </div>
+        </section>
+
+        <!-- BOOKING -->
+        <section id="contact" class="scene scene-booking">
+            <div class="wrap grid">
+                <div class="cell head" style="--d:12">
+                    <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_booking">Booking</span></h2>
+                </div>
+
+                <div class="cell stack booking-main" style="--d:7">
+                    <a href="mailto:info@zaphy.cl?subject=Booking%20Request%20-%20ZAPHY" class="email-link font-display">info@zaphy.cl</a>
+                    <p class="body-lg" data-i18n="booking_lead">Para contrataciones en clubes, giras, rider técnico y prensa, escribe a info@zaphy.cl o prepara tu solicitud aquí.</p>
+                    <div class="actions">
+                        <button type="button" class="btn" id="copy-email-btn" data-i18n="btn_copy_mail">Copiar correo</button>
+                        <a href="presskit/Zaphy-ES.pdf" download class="btn js-presskit-link" data-i18n="btn_dl_presskit">Descargar presskit</a>
+                    </div>
+
+                    <form class="panel form" id="booking-form" aria-labelledby="booking-form-title" novalidate>
+                        <div class="booking-form-head">
+                            <h3 id="booking-form-title" data-i18n="form_title">Solicitud de booking</h3>
+                            <p class="body-sm" data-i18n="form_required_note">Solo el nombre y el correo son obligatorios.</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="bk-name" data-i18n="form_name">Nombre o club</label>
+                                <input id="bk-name" name="name" type="text" required autocomplete="name" maxlength="80" aria-describedby="bk-name-error" placeholder="Tu nombre, club o festival" data-i18n-placeholder="form_name_ph">
+                                <p class="field-error" id="bk-name-error" data-i18n="form_need_name" hidden>Escribe tu nombre o club.</p>
+                            </div>
+                            <div class="field">
+                                <label for="bk-email" data-i18n="form_email">Correo electrónico</label>
+                                <input id="bk-email" name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="bk-email-error" placeholder="promotor@club.com" data-i18n-placeholder="form_email_ph">
+                                <p class="field-error" id="bk-email-error" data-i18n="form_need_email" hidden>Escribe un correo válido.</p>
+                            </div>
+                            <div class="field">
+                                <label for="bk-date" data-i18n="form_date">Fecha del evento</label>
+                                <input id="bk-date" name="date" type="date">
+                            </div>
+                            <div class="field">
+                                <label for="bk-city" data-i18n="form_city">Ciudad y recinto</label>
+                                <input id="bk-city" name="city" type="text" maxlength="100" placeholder="Santiago / Berlín · Club" data-i18n-placeholder="form_city_ph">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="bk-message" data-i18n="form_msg">Detalles del evento</label>
+                            <textarea id="bk-message" name="message" maxlength="800" placeholder="Duración del set, line-up, logística o notas técnicas" data-i18n-placeholder="form_msg_ph"></textarea>
+                        </div>
+                        <p class="body-sm" data-i18n="form_send_note">El formulario prepara un borrador para que lo envíes desde tu correo.</p>
+                        <div class="actions booking-actions">
+                            <button type="submit" class="btn btn-accent" data-i18n="form_submit">Abrir en mi correo</button>
+                            <button type="button" class="btn" id="copy-brief-btn" data-i18n="form_copy_brief">Copiar solicitud</button>
+                        </div>
+                        <p class="form-feedback" id="booking-feedback" role="status"></p>
+                        <div class="field" id="booking-copy-fallback" hidden>
+                            <label for="booking-copy-text" data-i18n="form_copy_manual">Copia este texto y envíalo a info@zaphy.cl</label>
+                            <textarea id="booking-copy-text" readonly></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="cell" style="--d:5">
+                    <div class="panel networks">
+                        <h3 class="label panel-title" data-i18n="links_head">Redes y plataformas</h3>
+                        <div id="official-links-list" class="networks-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="wrap site-footer">
+                <div class="footer-brand">
+                    <img src="logo/logo-zaphy.svg" alt="ZAPHY" loading="lazy">
+                    <span>© <span id="footer-year">2026</span> ZAPHY</span>
+                </div>
+                <nav class="footer-nav" aria-label="Pie de página">
+                    <a href="#news" data-i18n="nav_videos">Videos</a>
+                    <a href="#presskit" data-i18n="nav_bio">Biografía</a>
+                    <a href="#tours" data-i18n="nav_dates">Fechas</a>
+                    <span><span data-i18n="footer_credit">Web por</span> <a href="mailto:robin.labbe.s@gmail.com?subject=Web%20Inquiry%20-%20Inef4ble3s">Inef4ble3s</a></span>
+                    <button type="button" class="btn" id="back-to-top-btn" data-i18n="btn_top">Volver arriba</button>
+                </nav>
+            </footer>
+        </section>
+    </main>
+
+    <!-- VISOR DE FOTOS -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-hidden="true">
+        <div class="lightbox-dialog">
+            <div class="lightbox-bar">
+                <span id="lightbox-title">ZAPHY</span>
+                <div class="lightbox-actions">
+                    <a id="lightbox-download" href="fotos/9234-2200.webp" download class="btn" data-i18n="lb_download">Descargar foto</a>
+                    <button type="button" id="lightbox-close" class="btn" data-i18n="lb_close">Cerrar</button>
+                </div>
+            </div>
+            <div class="lightbox-stage" id="lightbox-stage">
+                <img id="lightbox-img" class="lightbox-img" src="fotos/9234-2200.webp" alt="">
+            </div>
+            <div class="lightbox-thumbs" id="lightbox-thumbs" aria-label="Miniaturas"></div>
+            <div class="lightbox-controls">
+                <button type="button" id="lightbox-prev" class="btn" data-i18n="lb_prev">Anterior</button>
+                <span id="lightbox-counter" class="tabular">01 / 17</span>
+                <button type="button" id="lightbox-next" class="btn" data-i18n="lb_next">Siguiente</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

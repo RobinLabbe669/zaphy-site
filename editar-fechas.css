@@ -1,0 +1,21 @@
+.agenda-editor { padding-block: 40px 80px; }
+.agenda-intro { display: grid; gap: 10px; margin-bottom: 30px; max-width: 62ch; }
+.agenda-intro a { width: fit-content; padding-block: 10px; color: var(--accent-soft); text-decoration: underline; text-underline-offset: 4px; }
+.agenda-intro h1 { font-size: clamp(42px, 8vw, 72px); line-height: 1.12; }
+.agenda-intro p { color: var(--text-2); }
+.agenda-editor .grid { align-items: start; }
+.agenda-editor h2 { font-size: 22px; line-height: 30px; }
+.agenda-checkbox { display: flex; align-items: center; gap: 10px; min-height: 30px; cursor: pointer; }
+.agenda-checkbox input { width: 20px; height: 20px; accent-color: var(--accent); }
+.agenda-toolbar { display: grid; gap: 10px; margin-bottom: 10px; }
+.agenda-actions > .btn, .agenda-event .btn { min-height: 50px; white-space: normal; }
+.agenda-list { list-style: none; }
+.agenda-event { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 20px 0; border-top: 1px solid var(--line-strong); }
+.agenda-event > div { min-width: 0; overflow-wrap: anywhere; }
+.agenda-event h3 { font-size: 17px; line-height: 30px; }
+.agenda-event .actions { align-self: center; }
+.agenda-editor .field input { min-width: 0; }
+@media (max-width: 479px) {
+    .agenda-editor { padding-top: 20px; }
+    .agenda-actions > .btn { width: 100%; }
+}

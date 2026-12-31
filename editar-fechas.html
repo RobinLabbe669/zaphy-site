@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Editar fechas · ZAPHY</title>
+    <link rel="icon" href="logo/ZA.svg">
+    <link rel="stylesheet" href="glacial.css">
+    <link rel="stylesheet" href="editar-fechas.css">
+    <script defer src="agenda.js"></script>
+    <script defer src="editar-fechas.js"></script>
+</head>
+<body>
+    <main class="wrap agenda-editor">
+        <header class="agenda-intro">
+            <a href="./#tours">← Ver agenda del sitio</a>
+            <h1 class="font-display">Editar fechas</h1>
+            <p>Agrega, edita o retira eventos. Cuando termines, descarga el archivo de la agenda y reemplaza <code>dates.json</code> en el hosting.</p>
+        </header>
+        <div class="grid">
+            <form id="agenda-form" class="cell panel form" style="--d:5">
+                <h2 id="editor-heading">Agregar evento</h2>
+                <div class="field">
+                    <label for="event-name">Evento</label>
+                    <input id="event-name" name="event" required maxlength="120" placeholder="Nombre del club o festival">
+                </div>
+                <div class="field">
+                    <label for="event-city">Lugar</label>
+                    <input id="event-city" name="location" required maxlength="120" placeholder="Recinto, ciudad y país">
+                </div>
+                <div class="field">
+                    <label for="event-date">Fecha</label>
+                    <input id="event-date" name="date" type="date" required>
+                </div>
+                <div class="field" id="event-month-field" hidden>
+                    <label for="event-month">Mes y año (AAAA-MM)</label>
+                    <input id="event-month" name="month" placeholder="2027-06" pattern="[0-9]{4}-(0[1-9]|1[0-2])" maxlength="7" disabled>
+                </div>
+                <label class="agenda-checkbox"><input id="month-only" type="checkbox"> Día por confirmar</label>
+                <div class="field">
+                    <label for="event-link">Enlace de entradas o del evento (opcional)</label>
+                    <input id="event-link" name="ticketUrl" type="url" autocomplete="off" placeholder="https://…">
+                </div>
+                <div class="actions agenda-actions">
+                    <button type="submit" class="btn btn-accent" id="save-event">Agregar a la lista</button>
+                    <button type="button" class="btn" id="cancel-edit" hidden>Cancelar edición</button>
+                </div>
+            </form>
+
+            <section class="cell agenda-events" style="--d:7" aria-labelledby="events-heading">
+                <div class="agenda-toolbar">
+                    <h2 id="events-heading" tabindex="-1">Eventos guardados</h2>
+                    <div class="actions agenda-actions">
+                        <button type="button" class="btn" id="import-dates">Cargar archivo</button>
+                        <input type="file" id="dates-file" accept=".json,application/json" hidden>
+                        <button type="button" class="btn btn-accent" id="export-dates" disabled>Descargar agenda</button>
+                    </div>
+                    <p id="agenda-status" class="body-sm" role="status">Cargando la agenda…</p>
+                </div>
+                <ul id="agenda-list" class="agenda-list"></ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

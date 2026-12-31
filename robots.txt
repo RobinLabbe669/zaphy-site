@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zaphy.cl/sitemap.xml
+
