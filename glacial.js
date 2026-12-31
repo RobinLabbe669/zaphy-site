@@ -82,62 +82,22 @@
     /* ========================================================================
        1. MARCOS FRACTURADOS Y FOTOGRAFÍA REACTIVA AL ESTILO
        ======================================================================== */
-    function renderFractureFrame(frame, src, alt) {
-        if (!frame || !src) return;
+    function buildFractureStrips(frame, photo) {
         const stripsHost = frame.querySelector('.fracture-strips');
-        if (!stripsHost) return;
-        frame.setAttribute('data-fracture-src', src);
-        frame.classList.add('is-fallback');
-        const probe = new Image();
-        probe.onload = () => {
-            stripsHost.innerHTML = '';
-            for (let i = 0; i < 4; i++) {
-                const strip = document.createElement('div');
-                strip.className = 'fracture-strip';
-                strip.style.setProperty('--strip-index', String(i));
-                const img = document.createElement('img');
-                img.className = 'fracture-img';
-                img.src = src;
-                img.alt = i === 0 ? alt : '';
-                if (i > 0) img.setAttribute('aria-hidden', 'true');
-                strip.appendChild(img);
-                stripsHost.appendChild(strip);
-            }
-            frame.classList.remove('is-fallback');
-        };
-        probe.onerror = () => frame.classList.add('is-fallback');
-        probe.src = src;
-    }
-
-    function initAllFractureFrames() {
-        document.querySelectorAll('.fracture-frame[data-fracture-src]').forEach((frame) => {
-            renderFractureFrame(frame, frame.getAttribute('data-fracture-src'), frame.getAttribute('data-alt') || 'ZAPHY');
-        });
-    }
-
-    function swapThemePhotography(themeName) {
-        const cfg = THEME_MEDIA[themeName] || THEME_MEDIA.hielo;
-        if (!cfg) return;
-        document.documentElement.style.setProperty('--hero-pos', cfg.heroPos || '25% 15%');
-
-        const heroSrcMobile = document.getElementById('hero-source-mobile');
-        const heroImg = document.getElementById('hero-photo-img');
-        const heroBackdrop = document.getElementById('hero-photo-backdrop');
-        if (heroSrcMobile) heroSrcMobile.srcset = cfg.heroMobile;
-        if (heroImg) {
-            heroImg.onerror = () => heroBackdrop && heroBackdrop.classList.add('is-fallback');
-            heroImg.onload = () => heroBackdrop && heroBackdrop.classList.remove('is-fallback');
-            heroImg.src = cfg.heroDesktop;
+        if (!photo.naturalWidth) return;
+        const strips = document.createDocumentFragment();
+        for (let index = 0; index < 4; index++) {
+            const strip = document.createElement('div');
+            strip.className = 'fracture-strip';
+            strip.style.setProperty('--strip-index', String(index));
+            const image = document.createElement('img');
+            image.className = 'fracture-img';
+            image.alt = '';
+            image.src = photo.currentSrc || photo.src;
+            strip.appendChild(image);
+            strips.appendChild(strip);
         }
-
-        const p1 = document.getElementById('artist-photo-primary');
-        const p2 = document.getElementById('artist-photo-secondary');
-        if (p1 && p1.getAttribute('data-fracture-src') !== cfg.portrait1) {
-            renderFractureFrame(p1, cfg.portrait1, 'ZAPHY — Retrato editorial');
-        }
-        if (p2 && p2.getAttribute('data-fracture-src') !== cfg.portrait2) {
-            renderFractureFrame(p2, cfg.portrait2, 'ZAPHY — Sesión de estudio');
-        }
+        stripsHost.replaceChildren(strips);
     }
 
     function initMetallicSpecularHover() {
@@ -235,7 +195,6 @@
 
         try { localStorage.setItem('zaphy_theme', valid); } catch (e) {}
         GLACIAL_WEBGL.setTheme(valid);
-        swapThemePhotography(valid);
 
         if (resetAccent && cfg) {
             applyAccentColor(cfg.accent, false);
@@ -301,17 +260,28 @@
     let ytPlaying = false;
     let activeVideoGlobal = VIDEOS[0] || { id: 'pv7jjT8bJOk', title: 'Anyone Can See Me', kind: 'music', time: '4:48', year: 2026, bpm: 146 };
 
+    function setYouTubeThumbnail(image, id, fallback) {
+        if (image.dataset.videoId === id) return;
+        image.dataset.videoId = id;
+        image.onerror = () => {
+            image.onerror = null;
+            image.src = fallback;
+        };
+        image.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    }
+
     const MEDIA_HUB = (() => {
         let filter = 'all';
         let activeVideo = activeVideoGlobal;
-        let ytApiRequested = false;
+        let ytApiPromise;
+        let playerRequest = 0;
+        let readyTimer;
 
         const playlistEl = document.getElementById('video-playlist');
         const iframeHost = document.getElementById('yt-iframe-host');
         const posterBtn = document.getElementById('yt-poster-btn');
         const posterImg = document.getElementById('yt-poster-img');
-        const fallbackOverlay = document.getElementById('yt-fallback-overlay');
-        const fallbackLink = document.getElementById('yt-fallback-link');
+        const fallbackMessage = document.getElementById('yt-fallback-message');
         const externalLink = document.getElementById('yt-external-link');
         const counterLabel = document.getElementById('video-counter-label');
         const currentTitleEl = document.getElementById('current-video-title');
@@ -330,9 +300,9 @@
             ytPlaying = playing;
             const d = dict();
             if (ytStatusEl) {
-                ytStatusEl.textContent = playing
-                    ? (d.yt_playing || 'Reproduciendo')
-                    : (iframeHost && iframeHost.children.length > 0 ? (d.yt_paused || 'En pausa') : (d.yt_ready || 'Listo para reproducir'));
+                if (posterBtn.hasAttribute('aria-busy')) ytStatusEl.textContent = d.yt_loading;
+                else if (playing) ytStatusEl.textContent = d.yt_playing;
+                else ytStatusEl.textContent = iframeHost.children.length ? d.yt_paused : d.yt_ready;
             }
             syncHeaderStopVisibility();
         }
@@ -348,10 +318,8 @@
             if (currentTitleEl) currentTitleEl.textContent = activeVideo.title;
             const watchUrl = `https://www.youtube.com/watch?v=${activeVideo.id}`;
             if (externalLink) externalLink.href = watchUrl;
-            if (fallbackLink) fallbackLink.href = watchUrl;
             if (posterImg) {
-                posterImg.src = `https://i.ytimg.com/vi/${activeVideo.id}/hqdefault.jpg`;
-                posterImg.alt = `ZAPHY — ${activeVideo.title}`;
+                setYouTubeThumbnail(posterImg, activeVideo.id, 'imagenes/zaphy-techno-dj-hero.webp');
             }
             if (posterBtn) {
                 posterBtn.setAttribute('aria-label', `${d.hero_listen || 'Reproducir'} · ${activeVideo.title}`);
@@ -373,13 +341,14 @@
                 btn.setAttribute('aria-pressed', String(isActive));
                 btn.innerHTML = `
                     <span class="playlist-idx tabular">${String(idx + 1).padStart(2, '0')}</span>
-                    <img class="playlist-thumb" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
-                    <span>
+                    <img class="playlist-thumb" alt="" loading="lazy" decoding="async">
+                    <span class="playlist-text">
                         <span class="playlist-title" style="display:block;"></span>
                         <span class="playlist-meta" style="display:block;">${kindLabel} · ${v.year}</span>
                     </span>
                     <span class="playlist-time tabular">${v.time}</span>
                 `;
+                setYouTubeThumbnail(btn.querySelector('.playlist-thumb'), v.id, 'imagenes/zaphy-techno-dj-hero.webp');
                 btn.querySelector('.playlist-title').textContent = v.title;
                 btn.addEventListener('click', () => selectVideo(v, true));
                 playlistEl.appendChild(btn);
@@ -388,102 +357,97 @@
         }
 
         function destroyYouTube() {
+            playerRequest++;
+            clearTimeout(readyTimer);
             if (ytPlayer && typeof ytPlayer.destroy === 'function') {
                 try { ytPlayer.destroy(); } catch (e) {}
             }
             ytPlayer = null;
-            if (iframeHost) iframeHost.innerHTML = '';
-            if (posterBtn) posterBtn.classList.remove('is-hidden');
-            if (fallbackOverlay) fallbackOverlay.classList.remove('is-visible');
+            iframeHost.replaceChildren();
+            posterBtn.classList.remove('is-hidden');
+            posterBtn.removeAttribute('aria-busy');
+            fallbackMessage.hidden = true;
             updateVideoStatus(false);
             BEAT_ENGINE.onYouTubeStop();
         }
 
-        function mountAndPlayYouTube(video) {
-            if (window.location && window.location.protocol === 'file:') {
-                if (fallbackOverlay) fallbackOverlay.classList.add('is-visible');
-                return;
-            }
-            if (fallbackOverlay) fallbackOverlay.classList.remove('is-visible');
-            if (posterBtn) posterBtn.classList.add('is-hidden');
-
-            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-                ytPlayer.loadVideoById(video.id);
-                updateVideoStatus(false);
-                return;
-            }
-
-            if (iframeHost) {
-                iframeHost.innerHTML = '<div id="yt-player-frame"></div>';
-            }
-            syncHeaderStopVisibility();
-
-            const initPlayerInstance = () => {
-                if (!document.getElementById('yt-player-frame') || typeof YT === 'undefined' || !YT.Player) return;
-                try {
-                    const playerVars = {
-                        autoplay: 1,
-                        playsinline: 1,
-                        rel: 0,
-                        controls: 1,
-                        hl: currentLang
+        function loadYouTubeApi() {
+            if (window.YT?.Player) return Promise.resolve();
+            if (!ytApiPromise) {
+                ytApiPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://www.youtube.com/iframe_api';
+                    const fail = () => {
+                        clearTimeout(timeout);
+                        script.remove();
+                        ytApiPromise = null;
+                        reject(new Error('YouTube API unavailable'));
                     };
-                    if (window.location && /^https?:$/.test(window.location.protocol)) {
-                        playerVars.origin = window.location.origin;
-                    }
-                    ytPlayer = new YT.Player('yt-player-frame', {
-                        videoId: video.id,
-                        host: 'https://www.youtube-nocookie.com',
-                        playerVars,
-                        events: {
-                            onReady: (ev) => {
-                                if (ev.target && typeof ev.target.playVideo === 'function') {
-                                    ev.target.playVideo();
-                                }
-                            },
-                            onStateChange: (e) => {
-                                if (e.data === YT.PlayerState.PLAYING) {
-                                    updateVideoStatus(true);
-                                    BEAT_ENGINE.onYouTubePlay(activeVideo);
-                                } else {
-                                    updateVideoStatus(false);
-                                    BEAT_ENGINE.onYouTubeStop();
-                                }
-                            },
-                            onError: () => {
-                                if (fallbackOverlay) fallbackOverlay.classList.add('is-visible');
-                                updateVideoStatus(false);
-                                BEAT_ENGINE.onYouTubeStop();
-                            }
-                        }
-                    });
-                } catch (err) {
-                    if (iframeHost) {
-                        const params = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0' });
-                        const f = document.createElement('iframe');
-                        f.src = `https://www.youtube-nocookie.com/embed/${video.id}?${params.toString()}`;
-                        f.title = `ZAPHY — ${video.title}`;
-                        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                        f.referrerPolicy = 'strict-origin-when-cross-origin';
-                        f.allowFullscreen = true;
-                        iframeHost.innerHTML = '';
-                        iframeHost.appendChild(f);
-                    }
-                    updateVideoStatus(false);
-                }
-            };
+                    const timeout = setTimeout(fail, 8000);
+                    script.onerror = fail;
+                    window.onYouTubeIframeAPIReady = () => {
+                        clearTimeout(timeout);
+                        resolve();
+                    };
+                    document.head.appendChild(script);
+                });
+            }
+            return ytApiPromise;
+        }
 
-            if (window.YT && window.YT.Player) {
-                initPlayerInstance();
-            } else {
-                window.onYouTubeIframeAPIReady = initPlayerInstance;
-                if (!ytApiRequested) {
-                    ytApiRequested = true;
-                    const tag = document.createElement('script');
-                    tag.src = 'https://www.youtube.com/iframe_api';
-                    tag.async = true;
-                    document.head.appendChild(tag);
-                }
+        async function mountAndPlayYouTube(video) {
+            if (posterBtn.classList.contains('is-hidden') && typeof ytPlayer?.loadVideoById === 'function') {
+                updateVideoStatus(false);
+                BEAT_ENGINE.onYouTubeStop();
+                ytPlayer.loadVideoById(video.id);
+                return;
+            }
+
+            destroyYouTube();
+            const request = playerRequest;
+            function showUnavailable() {
+                if (request !== playerRequest) return;
+                destroyYouTube();
+                fallbackMessage.hidden = false;
+            }
+
+            if (location.protocol === 'file:') {
+                showUnavailable();
+                return;
+            }
+            const mount = document.createElement('div');
+            iframeHost.appendChild(mount);
+            posterBtn.setAttribute('aria-busy', 'true');
+            updateVideoStatus(false);
+            try {
+                await loadYouTubeApi();
+                if (request !== playerRequest) return;
+                readyTimer = setTimeout(showUnavailable, 8000);
+                ytPlayer = new YT.Player(mount, {
+                    videoId: video.id,
+                    host: 'https://www.youtube-nocookie.com',
+                    playerVars: { autoplay: 1, playsinline: 1, rel: 0, hl: currentLang, origin: location.origin },
+                    events: {
+                        onReady: ({ target }) => {
+                            if (request !== playerRequest) return;
+                            clearTimeout(readyTimer);
+                            posterBtn.removeAttribute('aria-busy');
+                            posterBtn.classList.add('is-hidden');
+                            updateVideoStatus(false);
+                            target.playVideo();
+                        },
+                        onStateChange: ({ data }) => {
+                            if (request !== playerRequest) return;
+                            const playing = data === YT.PlayerState.PLAYING;
+                            updateVideoStatus(playing);
+                            if (playing) BEAT_ENGINE.onYouTubePlay(activeVideo);
+                            else BEAT_ENGINE.onYouTubeStop();
+                        },
+                        onError: showUnavailable
+                    }
+                });
+            } catch {
+                showUnavailable();
             }
         }
 
@@ -1205,9 +1169,11 @@
                 image.src = item.cardSrc;
                 image.alt = item.alt || item.title;
                 image.loading = 'lazy';
+                image.decoding = 'async';
                 image.style.setProperty('--pos', item.pos || 'center');
-                image.addEventListener('load', () => image.classList.add('is-loaded'));
-                if (image.complete && image.naturalWidth) image.classList.add('is-loaded');
+                if (item.thumb && item.thumb !== item.cardSrc) {
+                    image.addEventListener('error', () => { image.src = item.thumb; }, { once: true });
+                }
                 button.appendChild(image);
                 button.addEventListener('click', () => LIGHTBOX.open(ARCHIVE_ITEMS, index, button));
                 collage.appendChild(button);
@@ -1528,37 +1494,30 @@
             });
         });
 
-        const diagEl = document.getElementById('artist-diagonal-photo');
-        if (diagEl) {
-            gsap.fromTo(
-                diagEl,
-                { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', y: 24 },
-                {
-                    clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-                    y: 0,
-                    duration: 1.0,
-                    ease: 'power3.out',
-                    scrollTrigger: { trigger: diagEl, start: 'top 85%', toggleActions: 'play none none reverse' }
-                }
-            );
-        }
-
         document.querySelectorAll('.fracture-frame').forEach((frame) => {
+            const photo = frame.querySelector('.frame-photo');
+            const stripsHost = frame.querySelector('.fracture-strips');
             const offsets = [-7, 6, -5, 8];
-            ScrollTrigger.create({
+            function draw(progress) {
+                const intensity = motionPaused ? 0 : 1 - progress;
+                stripsHost.style.opacity = String(intensity);
+                Array.from(stripsHost.children).forEach((strip, index) => {
+                    strip.style.transform = `translateY(${offsets[index] * intensity}%)`;
+                });
+            }
+            const trigger = ScrollTrigger.create({
                 trigger: frame,
                 start: 'top 92%',
                 end: 'center 55%',
-                scrub: 1.1,
-                onUpdate: (self) => {
-                    const strips = frame.querySelectorAll('.fracture-strip');
-                    if (!strips.length) return;
-                    const remain = motionPaused ? 0 : 1 - self.progress;
-                    strips.forEach((strip, idx) => {
-                        strip.style.transform = `translate3d(0, ${(offsets[idx % 4] * remain).toFixed(2)}%, 0)`;
-                    });
-                }
+                onUpdate: self => draw(self.progress)
             });
+
+            function enhancePhoto() {
+                buildFractureStrips(frame, photo);
+                draw(trigger.progress);
+            }
+            photo.addEventListener('load', enhancePhoto);
+            if (photo.complete && photo.naturalWidth) enhancePhoto();
         });
 
         // Transición térmica sobre En Vivo y Fechas (#live), enfriando al llegar a #archive y #contact
@@ -1722,7 +1681,7 @@
 
         const afterPoster = document.getElementById('after-poster-btn');
         const afterImage = document.getElementById('after-poster-img');
-        if (afterImage) afterImage.src = 'https://i.ytimg.com/vi/' + DATA.profile.aftermovieId + '/hqdefault.jpg';
+        if (afterImage) setYouTubeThumbnail(afterImage, DATA.profile.aftermovieId, 'fotos/club-booth.webp');
         if (afterPoster) afterPoster.addEventListener('click', MEDIA_HUB.playAftermovie);
 
         const aftermovieVid = document.getElementById('aftermovie-loop');
@@ -1763,7 +1722,6 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-        initAllFractureFrames();
         initMetallicSpecularHover();
         renderOfficialLinks();
         initBookingForm();
