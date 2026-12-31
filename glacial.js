@@ -1191,58 +1191,100 @@
         const agenda = window.ZaphyAgenda;
         let dates = [];
 
+        function buildTableHeader() {
+            const d = dict();
+            const head = document.createElement('div');
+            head.className = 'dates-thead';
+            head.setAttribute('aria-hidden', 'true');
+            const cols = [
+                ['th-date', d.dates_col_date || 'Fecha'],
+                ['th-event', d.dates_col_event || 'Evento'],
+                ['th-loc', d.dates_col_location || 'Lugar'],
+                ['th-act', d.dates_col_action || 'Acceso']
+            ];
+            cols.forEach(([cls, text]) => {
+                const span = document.createElement('span');
+                span.className = cls;
+                span.textContent = text;
+                head.append(span);
+            });
+            return head;
+        }
+
         function buildDateRow(item, past = false) {
             const d = dict();
+            const hasTicket = Boolean(item.ticketUrl);
+            const stateClass = past ? 'is-past' : (hasTicket ? 'is-sale' : 'is-request');
             const row = document.createElement('div');
-            row.className = 'date-row';
+            row.className = `date-row ${stateClass}`;
+
             const date = document.createElement('time');
             date.className = 't-date tabular';
             date.dateTime = item.date;
             date.textContent = agenda.formatDate(item.date, currentLang);
-            const event = document.createElement('span');
+
+            const event = document.createElement('div');
             event.className = 't-event';
-            event.textContent = item.event;
+            const title = document.createElement('span');
+            title.className = 't-event-title';
+            title.textContent = item.event;
+            const badge = document.createElement('span');
+            badge.className = `t-badge ${stateClass}`;
+            badge.textContent = past
+                ? (d.dates_status_past || 'Realizado')
+                : (hasTicket ? d.dates_status_sale : d.dates_status_request);
+            event.append(title, badge);
+
             const location = document.createElement('span');
             location.className = 't-loc';
             location.textContent = item.location;
+
+            const actionWrap = document.createElement('div');
+            actionWrap.className = 't-act';
             const action = document.createElement('a');
-            action.className = 'btn t-act';
-            if (item.ticketUrl) {
+            if (hasTicket) {
+                action.className = past ? 'btn' : 'btn btn-accent';
                 action.href = item.ticketUrl;
                 action.target = '_blank';
                 action.rel = 'noopener noreferrer';
-                action.textContent = past || new URL(item.ticketUrl).hostname.endsWith('ra.co') ? d.date_info : d.date_tickets;
-            } else if (!past) {
-                action.href = '#booking-form';
+                action.textContent = past ? d.date_info : d.date_tickets;
+            } else {
+                action.className = 'btn';
+                action.href = '#contact';
                 action.textContent = d.date_inquire;
             }
-            row.append(date, event, location);
-            if (action.href) row.append(action);
+            actionWrap.append(action);
+
+            row.append(date, event, location, actionWrap);
             return row;
         }
 
         function render() {
             const rowsBox = document.getElementById('dates-rows-container');
             const upcoming = dates.filter(item => agenda.isUpcoming(item));
-            const recent = upcoming.length ? [] : dates.filter(item => !agenda.isUpcoming(item)).slice(-3).reverse();
+            const recent = upcoming.length ? [] : dates.filter(item => !agenda.isUpcoming(item)).slice(-5).reverse();
             const state = JSON.stringify([currentLang, upcoming, recent]);
             if (rendered === state) return;
             rendered = state;
             if (upcoming.length) {
-                rowsBox.replaceChildren(...upcoming.map(buildDateRow));
+                rowsBox.replaceChildren(buildTableHeader(), ...upcoming.map(item => buildDateRow(item, false)));
                 return;
             }
+            const notice = document.createElement('div');
+            notice.className = 'dates-notice';
             const empty = document.createElement('p');
             empty.className = 'dates-empty';
             empty.textContent = dict().dates_empty;
             if (!recent.length) {
-                rowsBox.replaceChildren(empty);
+                notice.append(empty);
+                rowsBox.replaceChildren(notice);
                 return;
             }
             const heading = document.createElement('h3');
             heading.className = 'dates-history-title';
             heading.textContent = dict().dates_recent;
-            rowsBox.replaceChildren(empty, heading, ...recent.map(item => buildDateRow(item, true)));
+            notice.append(heading, empty);
+            rowsBox.replaceChildren(notice, buildTableHeader(), ...recent.map(item => buildDateRow(item, true)));
         }
 
         let source = null;
