@@ -1191,7 +1191,7 @@
         const agenda = window.ZaphyAgenda;
         let dates = [];
 
-        function buildDateRow(item) {
+        function buildDateRow(item, past = false) {
             const d = dict();
             const row = document.createElement('div');
             row.className = 'date-row';
@@ -1211,19 +1211,21 @@
                 action.href = item.ticketUrl;
                 action.target = '_blank';
                 action.rel = 'noopener noreferrer';
-                action.textContent = new URL(item.ticketUrl).hostname.endsWith('ra.co') ? d.date_info : d.date_tickets;
-            } else {
+                action.textContent = past || new URL(item.ticketUrl).hostname.endsWith('ra.co') ? d.date_info : d.date_tickets;
+            } else if (!past) {
                 action.href = '#booking-form';
                 action.textContent = d.date_inquire;
             }
-            row.append(date, event, location, action);
+            row.append(date, event, location);
+            if (action.href) row.append(action);
             return row;
         }
 
         function render() {
             const rowsBox = document.getElementById('dates-rows-container');
             const upcoming = dates.filter(item => agenda.isUpcoming(item));
-            const state = JSON.stringify([currentLang, upcoming]);
+            const recent = upcoming.length ? [] : dates.filter(item => !agenda.isUpcoming(item)).slice(-3).reverse();
+            const state = JSON.stringify([currentLang, upcoming, recent]);
             if (rendered === state) return;
             rendered = state;
             if (upcoming.length) {
@@ -1233,7 +1235,14 @@
             const empty = document.createElement('p');
             empty.className = 'dates-empty';
             empty.textContent = dict().dates_empty;
-            rowsBox.replaceChildren(empty);
+            if (!recent.length) {
+                rowsBox.replaceChildren(empty);
+                return;
+            }
+            const heading = document.createElement('h3');
+            heading.className = 'dates-history-title';
+            heading.textContent = dict().dates_recent;
+            rowsBox.replaceChildren(empty, heading, ...recent.map(item => buildDateRow(item, true)));
         }
 
         let source = null;
