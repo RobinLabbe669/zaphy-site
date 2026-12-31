@@ -46,7 +46,7 @@
         if (quoted) throw new Error('CSV incompleto');
         finishField();
         rows.push(row);
-        return rows.filter(cells => cells.some(Boolean));
+        return rows;
     }
 
     function sheetDate(value = '') {
@@ -54,16 +54,15 @@
         return short ? `${short[3]}-${short[2].padStart(2, '0')}-${short[1].padStart(2, '0')}` : value;
     }
 
-    function recordsFromCsv(csv) {
-        const [header = [], ...rows] = readCsv(csv);
+    function readSheet(csv) {
+        const table = readCsv(csv);
+        const headerIndex = table.findIndex(row => row.some(Boolean));
+        const header = table[headerIndex] || [];
         const columns = header.map(value => value.toLowerCase());
-        const [date, event, location, link] = ['fecha', 'evento', 'lugar', 'enlace'].map(name => columns.indexOf(name));
-        if ([date, event, location, link].includes(-1)) throw new Error('Faltan las columnas Fecha, Evento, Lugar o Enlace');
-        const records = rows.map(row => agenda.normalizeEvent({
-            date: sheetDate(row[date]), event: row[event], location: row[location], ticketUrl: row[link]
-        })).filter(Boolean);
-        if (rows.length && !records.length) throw new Error('La hoja no contiene filas válidas');
-        return records;
+        const fields = ['fecha', 'evento', 'lugar', 'enlace'].map(name => columns.indexOf(name));
+        if (fields.includes(-1)) throw new Error('Faltan las columnas Fecha, Evento, Lugar o Enlace');
+        const rows = table.slice(headerIndex + 1).map((cells, index) => ({ cells, number: headerIndex + index + 2 }));
+        return { fields, rows: rows.filter(({ cells }) => cells.some(Boolean)) };
     }
 
     async function getSource() {
@@ -72,21 +71,51 @@
         const config = await response.json();
         if (!config.googleSheetsCsv) return null;
         const address = new URL(config.googleSheetsCsv);
-        if (address.origin !== 'https://docs.google.com'
-            || !/^\/spreadsheets\/d\/e\/[\w-]+\/pub$/.test(address.pathname)
-            || address.searchParams.get('output') !== 'csv'
-            || !/^\d+$/.test(address.searchParams.get('gid') || '')) {
-            throw new Error('Usa el enlace CSV de una pestaña publicada en Google Sheets');
+        const query = address.searchParams;
+        const publishedCsv = /^\/spreadsheets\/d\/e\/[\w-]+\/pub$/.test(address.pathname)
+            && query.get('output') === 'csv' && /^\d+$/.test(query.get('gid') || '');
+        const sharedCsv = /^\/spreadsheets\/d\/[\w-]+\/gviz\/tq$/.test(address.pathname)
+            && query.get('tqx') === 'out:csv' && query.get('headers') === '1'
+            && query.get('range') === 'A1:D' && Boolean(query.get('sheet'));
+        if (address.origin !== 'https://docs.google.com' || (!publishedCsv && !sharedCsv)) {
+            throw new Error('Configura un enlace CSV válido de Google Sheets');
         }
         return address.href;
     }
 
-    async function load(address) {
+    async function fetchCsv(address) {
         const response = await fetch(address, {
             cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw new Error('No se pudo leer Google Sheets');
-        return recordsFromCsv(await response.text());
+        return response.text();
+    }
+
+    async function readMixedDates(address, rows, [date, event, location]) {
+        // Google puede omitir fechas guardadas como texto cuando la columna tiene fechas de calendario.
+        const pending = rows.filter(({ cells }) => !cells[date] && cells[event] && cells[location]);
+        for (let index = 0; index < pending.length; index += 6) {
+            await Promise.all(pending.slice(index, index + 6).map(async ({ cells, number }) => {
+                const rowUrl = new URL(address);
+                rowUrl.searchParams.set('range', `A${number}:D${number}`);
+                rowUrl.searchParams.set('headers', '0');
+                const [result] = readCsv(await fetchCsv(rowUrl));
+                if (result?.[event] === cells[event] && result[location] === cells[location]) {
+                    cells[date] = result[date];
+                }
+            }));
+        }
+    }
+
+    async function load(address) {
+        const { fields, rows } = readSheet(await fetchCsv(address));
+        if (new URL(address).pathname.endsWith('/gviz/tq')) await readMixedDates(address, rows, fields);
+        const [date, event, location, link] = fields;
+        const records = rows.map(({ cells }) => agenda.normalizeEvent({
+            date: sheetDate(cells[date]), event: cells[event], location: cells[location], ticketUrl: cells[link]
+        })).filter(Boolean);
+        if (rows.length && !records.length) throw new Error('La hoja no contiene filas válidas');
+        return records;
     }
 
     window.ZaphyGoogleAgenda = { getSource, load };
