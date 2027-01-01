@@ -198,8 +198,9 @@ main { position: relative; z-index: 2; }
     position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
     background: var(--accent-soft); transform: scaleX(0); transform-origin: left center; pointer-events: none;
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; height: 50px; font-size: 24px; line-height: 30px; letter-spacing: 0.06em; flex-shrink: 0; }
-.brand-mark { height: 30px; width: auto; filter: brightness(0) invert(1); }
+.brand { display: inline-flex; align-items: center; height: 50px; flex-shrink: 0; }
+.brand-logo { height: 30px; width: auto; display: block; }
+@media (min-width: 768px) { .brand-logo { height: 40px; } }
 
 .header-nav { display: none; align-items: center; gap: 20px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
 .nav-link { position: relative; height: 40px; display: inline-flex; align-items: center; white-space: nowrap; transition: color 0.2s ease; }
@@ -617,10 +618,10 @@ main { position: relative; z-index: 2; }
     .booking-actions > .btn { width: 100%; }
     .site-header .header-booking, #menu-btn, #header-stop-btn { min-height: 50px; padding-inline: 10px; }
     .site-header { gap: 10px; }
-    .site-header:has(#header-stop-btn:not([hidden])) .brand span { display: none; }
+    .site-header:has(#header-stop-btn:not([hidden])) .brand-logo { height: 22px; }
 }
 @media (max-width: 350px) {
-    .site-header .brand span { display: none; }
+    .site-header .brand-logo { height: 24px; }
 }
 
 /* Títulos al eje y párrafos con la misma alineación de lectura. */
