@@ -25,7 +25,7 @@
     <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fotos/9234-2200.webp" as="image" media="(min-width: 768px)">
 
-    <link rel="stylesheet" href="glacial.css?v=5">
+    <link rel="stylesheet" href="glacial.css?v=6">
 
     <script type="application/ld+json">
     {
@@ -51,14 +51,14 @@
     }
     </script>
 
-    <script defer src="contenido.js?v=5"></script>
+    <script defer src="contenido.js?v=6"></script>
     <script defer src="vendor/lenis.min.js"></script>
     <script defer src="vendor/three.min.js"></script>
     <script defer src="vendor/gsap.min.js"></script>
     <script defer src="vendor/ScrollTrigger.min.js"></script>
-    <script defer src="agenda.js?v=5"></script>
-    <script defer src="agenda-google.js?v=5"></script>
-    <script defer src="glacial.js?v=5"></script>
+    <script defer src="agenda.js?v=6"></script>
+    <script defer src="agenda-google.js?v=6"></script>
+    <script defer src="glacial.js?v=6"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link" data-i18n="skip">Ir al contenido</a>
@@ -346,16 +346,12 @@
                 </div>
             </div>
 
-            <!-- FECHAS: tabla sincronizada con Google Sheets y respaldo en dates.json -->
+            <!-- FECHAS: tabla sincronizada automáticamente con Google Sheets y respaldo en dates.json -->
             <div id="tours" class="wrap grid tours">
                 <div class="cell head" style="--d:12">
                     <h2 class="slit-wrap"><span class="slit-title font-display" data-i18n="sec_dates">Fechas</span></h2>
                 </div>
                 <div class="cell" style="--d:12">
-                    <div class="dates-refresh">
-                        <p class="body-sm" id="dates-sync-status" role="status"></p>
-                        <button type="button" class="btn" id="dates-refresh-btn" data-i18n="dates_refresh">Actualizar fechas</button>
-                    </div>
                     <div id="dates-rows-container" class="dates" aria-live="polite"></div>
                 </div>
                 <div class="cell tours-cta" style="--d:12">

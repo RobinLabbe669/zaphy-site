@@ -2,7 +2,7 @@
 
 ## Desde Google Sheets
 
-Abre la pestaña **Fechas** de la hoja vinculada y agrega, corrige o elimina la fila correspondiente. La web vuelve a consultar la hoja al cargar, al volver a la pestaña, cada **30 segundos** mientras está abierta y al pulsar el botón **Actualizar fechas**.
+Abre la pestaña **Fechas** de la hoja vinculada y agrega, corrige o elimina la fila correspondiente. La web consulta la hoja automáticamente al cargar, al volver a la pestaña y cada **30 segundos** mientras está abierta.
 
 Conserva los encabezados **Fecha**, **Evento**, **Lugar** y **Enlace**. El enlace es opcional. Para un evento con el día por confirmar, cambia la celda a texto y escribe el año y el mes, por ejemplo `2027-06`. La agenda muestra las fechas próximas en una sola lista. Cuando no hay ninguna, muestra las cinco fechas reales más recientes bajo **Fechas anteriores**. Conserva la fila de encabezados aunque quieras dejar la agenda vacía.
 

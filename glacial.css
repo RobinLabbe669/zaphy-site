@@ -237,9 +237,10 @@ main { position: relative; z-index: 2; }
 .drawer-nav { display: flex; flex-direction: column; }
 .drawer-nav a { display: block; font-size: 40px; line-height: 60px; box-shadow: inset 0 -1px 0 var(--line); }
 .drawer-langs { display: flex; gap: 10px; margin-top: 10px; }
+.drawer-langs .btn[aria-pressed="true"] { background: var(--ice-white); color: #070C15; box-shadow: inset 0 0 0 1px var(--ice-white); font-weight: 700; }
 
 /* ---------- Secciones y títulos ---------- */
-.scene { position: relative; padding-block: var(--section); box-shadow: inset 0 -1px 0 var(--line); overflow-x: clip; }
+.scene { position: relative; padding-block: var(--section); box-shadow: inset 0 -1px 0 var(--line); overflow-x: clip; scroll-margin-top: var(--header); }
 #listen, #press, #tours { scroll-margin-top: 90px; }
 .head { margin-bottom: 10px; text-align: center; }
 .head .lead { margin-inline: auto; }
@@ -402,14 +403,6 @@ main { position: relative; z-index: 2; }
 .tours-cta { display: flex; justify-content: center; padding-top: 20px; }
 
 .dates { display: flex; flex-direction: column; gap: 10px; }
-.dates-refresh {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px;
-    padding-bottom: 20px;
-}
-.dates-refresh .btn { min-height: 40px; }
-#dates-sync-status:not(:empty) {
-    padding: 10px 20px; background: rgba(9, 18, 34, 0.9); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2);
-}
 .dates-notice {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 20px;
     padding: 20px; background: rgba(9, 18, 34, 0.92); box-shadow: inset 0 0 0 1px var(--line-strong);
