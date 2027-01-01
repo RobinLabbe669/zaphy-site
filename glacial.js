@@ -286,14 +286,31 @@
         const counterLabel = document.getElementById('video-counter-label');
         const currentTitleEl = document.getElementById('current-video-title');
         const ytStatusEl = document.getElementById('yt-status-label');
-        const stopBtn = document.getElementById('header-stop-btn');
+        const headerPlayBtn = document.getElementById('header-play-btn');
+        const headerPlayIcon = document.getElementById('header-play-icon');
+        const headerPlayLabel = document.getElementById('header-play-label');
+
+        const PLAY_ICON = '<polygon points="6,4 20,12 6,20"/>';
+        const PAUSE_ICON = '<rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/>';
 
         const visibleVideos = () => VIDEOS.filter((v) => filter === 'all' || v.kind === filter);
 
-        function syncHeaderStopVisibility() {
-            if (!stopBtn) return;
-            const active = ytPlaying || (iframeHost && iframeHost.children.length > 0);
-            stopBtn.hidden = !active;
+        function syncHeaderAudioUI() {
+            if (!headerPlayBtn) return;
+            const d = dict();
+            const loading = posterBtn && posterBtn.hasAttribute('aria-busy');
+            headerPlayBtn.classList.toggle('is-playing', ytPlaying);
+            headerPlayBtn.classList.toggle('is-loading', Boolean(loading));
+            headerPlayBtn.setAttribute('aria-pressed', String(ytPlaying));
+            if (loading) headerPlayBtn.setAttribute('aria-busy', 'true');
+            else headerPlayBtn.removeAttribute('aria-busy');
+            if (headerPlayIcon) headerPlayIcon.innerHTML = ytPlaying ? PAUSE_ICON : PLAY_ICON;
+            if (headerPlayLabel) {
+                headerPlayLabel.textContent = ytPlaying ? (d.btn_pause || 'Pausa') : (d.btn_play || 'Play');
+            }
+            const verb = ytPlaying ? (d.btn_pause_aria || 'Pausar') : (d.btn_play_aria || 'Reproducir');
+            const title = activeVideo && activeVideo.title ? ` · ${activeVideo.title}` : '';
+            headerPlayBtn.setAttribute('aria-label', `${verb}${title}`);
         }
 
         function updateVideoStatus(playing) {
@@ -304,7 +321,7 @@
                 else if (playing) ytStatusEl.textContent = d.yt_playing;
                 else ytStatusEl.textContent = iframeHost.children.length ? d.yt_paused : d.yt_ready;
             }
-            syncHeaderStopVisibility();
+            syncHeaderAudioUI();
         }
 
         function updateVideoHeader() {
@@ -324,6 +341,7 @@
             if (posterBtn) {
                 posterBtn.setAttribute('aria-label', `${d.hero_listen || 'Reproducir'} · ${activeVideo.title}`);
             }
+            syncHeaderAudioUI();
         }
 
         function renderPlaylist() {
@@ -509,6 +527,28 @@
             });
         }
 
+        function togglePlayPause() {
+            if (posterBtn && posterBtn.hasAttribute('aria-busy')) {
+                destroyYouTube();
+                return;
+            }
+            if (ytPlaying) {
+                if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                    try { ytPlayer.pauseVideo(); } catch (e) {}
+                }
+                BEAT_ENGINE.onYouTubeStop();
+                updateVideoStatus(false);
+                return;
+            }
+            if (ytPlayer && typeof ytPlayer.playVideo === 'function' && posterBtn.classList.contains('is-hidden')) {
+                try {
+                    ytPlayer.playVideo();
+                    return;
+                } catch (e) {}
+            }
+            mountAndPlayYouTube(activeVideo);
+        }
+
         function init() {
             const counts = {
                 all: VIDEOS.length,
@@ -529,11 +569,11 @@
             if (prevBtn) prevBtn.addEventListener('click', () => stepVideo(-1));
             if (nextBtn) nextBtn.addEventListener('click', () => stepVideo(1));
             if (posterBtn) posterBtn.addEventListener('click', () => mountAndPlayYouTube(activeVideo));
-            if (stopBtn) stopBtn.addEventListener('click', destroyYouTube);
+            if (headerPlayBtn) headerPlayBtn.addEventListener('click', togglePlayPause);
 
             renderPlaylist();
             renderTopTracks();
-            syncHeaderStopVisibility();
+            syncHeaderAudioUI();
         }
 
         return {

@@ -166,11 +166,16 @@ main { position: relative; z-index: 2; }
 .btn-accent, .pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn-accent:hover, .pill[aria-pressed="true"]:hover { background: var(--accent); filter: brightness(1.1); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn-lg { height: 50px; padding: 0 30px; }
-.btn-stop { background: rgba(217, 4, 41, 0.28); box-shadow: inset 0 0 0 1px rgba(243, 162, 174, 0.6); }
-.stop-dot {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--accent-soft);
-    transform: scale(calc(1 + var(--beat-energy) * 0.9));
+.btn-audio { background: rgba(16, 29, 53, 0.72); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn-audio.is-playing { background: rgba(var(--accent-rgb), 0.3); box-shadow: inset 0 0 0 1px var(--accent-soft); color: var(--ice-white); }
+.btn-audio.is-loading { opacity: 0.82; }
+.audio-dot {
+    display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-soft);
+    transform: scale(calc(1 + var(--beat-energy) * 0.9)); flex-shrink: 0;
 }
+.btn-audio.is-playing .audio-dot { display: block; }
+.audio-label { display: none; }
+@media (min-width: 768px) { .audio-label { display: inline; } }
 .ico { width: 14px; height: 14px; flex-shrink: 0; display: block; }
 .icon-btn {
     width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
@@ -581,7 +586,7 @@ main { position: relative; z-index: 2; }
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
-    .stop-dot { transform: none; }
+    .audio-dot { transform: none; }
     .tile img, .yt-poster img { transition: none; }
 }
 
@@ -616,12 +621,14 @@ main { position: relative; z-index: 2; }
     #booking-form .form-grid { grid-template-columns: minmax(0, 1fr); }
     #booking-form input, #booking-form textarea { padding-inline: 10px; }
     .booking-actions > .btn { width: 100%; }
-    .site-header .header-booking, #menu-btn, #header-stop-btn { min-height: 50px; padding-inline: 10px; }
+    .site-header .header-booking, #menu-btn { min-height: 50px; padding-inline: 10px; }
+    #header-play-btn { min-height: 50px; width: 50px; padding: 0; }
     .site-header { gap: 10px; }
-    .site-header:has(#header-stop-btn:not([hidden])) .brand-logo { height: 22px; }
 }
 @media (max-width: 350px) {
-    .site-header .brand-logo { height: 24px; }
+    .site-header .brand-logo { height: 22px; }
+    #header-play-btn { width: 40px; min-height: 40px; }
+    .site-header .header-booking, #menu-btn { min-height: 40px; padding-inline: 8px; font-size: 13px; }
 }
 
 /* Títulos al eje y párrafos con la misma alineación de lectura. */

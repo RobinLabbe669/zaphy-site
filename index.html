@@ -25,7 +25,7 @@
     <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fotos/9234-2200.webp" as="image" media="(min-width: 768px)">
 
-    <link rel="stylesheet" href="glacial.css?v=7">
+    <link rel="stylesheet" href="glacial.css?v=8">
 
     <script type="application/ld+json">
     {
@@ -51,14 +51,14 @@
     }
     </script>
 
-    <script defer src="contenido.js?v=6"></script>
+    <script defer src="contenido.js?v=8"></script>
     <script defer src="vendor/lenis.min.js"></script>
     <script defer src="vendor/three.min.js"></script>
     <script defer src="vendor/gsap.min.js"></script>
     <script defer src="vendor/ScrollTrigger.min.js"></script>
-    <script defer src="agenda.js?v=6"></script>
-    <script defer src="agenda-google.js?v=6"></script>
-    <script defer src="glacial.js?v=6"></script>
+    <script defer src="agenda.js?v=8"></script>
+    <script defer src="agenda-google.js?v=8"></script>
+    <script defer src="glacial.js?v=8"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link" data-i18n="skip">Ir al contenido</a>
@@ -84,9 +84,10 @@
         </nav>
 
         <div class="header-tools">
-            <button id="header-stop-btn" type="button" class="btn btn-stop" hidden>
-                <span class="stop-dot" aria-hidden="true"></span>
-                <span data-i18n="btn_stop">Detener</span>
+            <button id="header-play-btn" type="button" class="btn btn-audio" aria-pressed="false" aria-label="Reproducir música">
+                <span class="audio-dot" aria-hidden="true"></span>
+                <svg id="header-play-icon" class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                <span id="header-play-label" class="audio-label">Play</span>
             </button>
             <div class="seg only-tablet-up" role="group" aria-label="Idioma">
                 <button type="button" class="seg-btn" data-lang-set="es" aria-pressed="true">ES</button>
